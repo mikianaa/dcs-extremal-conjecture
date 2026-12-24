@@ -1,0 +1,920 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref,booktabs}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Ntwo}{N_{2,3}}
+\title{A computer-assisted proof of the corrected extremal DCS conjecture}
+\date{November 1, 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Status.}
+The corrected conjecture is proved in Theorem~\ref{thm:closure}.
+For every admissible multiplicity, a normalized nontrivial system
+maximizing the largest modulus exists with that modulus supported on
+$\{2,3\}$. The proof combines an exact description of the $2$--$3$
+systems, a published prime-layer inequality, finite rational certificates,
+and the forced-row argument that excludes the two remaining infinite
+families. The finite computations are reproducible and do not rely on
+floating-point optimizer conclusions.
+No claim of novelty for the intermediate statements is made.
+
+\section{Setting and an elementary structural observation}
+A normalized nontrivial system partitions $\Z$ into residue classes,
+with every modulus at least $3$, precisely one repeated modulus $n$
+occurring $m$ times, and at least one modulus smaller than $n$.
+As in Hashimoto's manuscript, every modulus divides $n$.
+Let $\Ntwo(m)$ be the largest such $n$ supported on $\{2,3\}$,
+or $0$ if no such system exists.
+
+\begin{lemma}\label{lem:common}
+If the largest modulus has at most two distinct prime factors,
+all moduli have a common prime divisor.
+\end{lemma}
+\begin{proof}
+For a prime-power $n$ this is immediate. Otherwise write $n=p^a q^b$.
+If neither prime divides every modulus, there is a modulus not divisible
+by $p$, hence a positive power of $q$, and a modulus not divisible by
+$q$, hence a positive power of $p$. These two moduli are coprime.
+The Chinese remainder theorem says their residue classes intersect,
+contradicting disjointness.
+\end{proof}
+
+\section{Exact description of the $2$--$3$ case}
+For $n=2^a3^b$ and $p\in\{2,3\}$ dividing $n$, put
+\[
+ D_p(n)=\{d:d\mid n,\ 3\le d<n,\ p\mid d\},\quad
+ S_p(n)=\{n/d:d\in D_p(n)\},\quad
+ \mu_p(n)=n-\sum_{s\in S_p(n)}s.
+\]
+A universal system has each modulus in $D_p(n)$ exactly once and
+fills the remaining residues by singletons modulo $n$.
+
+\begin{lemma}\label{lem:universal}
+Every such universal system exists, allowing a trivial system when
+$D_p(n)$ is empty.
+\end{lemma}
+\begin{proof}
+First let $p=3$. Use the identification
+$\Z_n=\Z_{2^a}\times\Z_{3^b}$.
+Successively splitting the zero coset in the first coordinate gives
+disjoint cosets $X_i$ of size $2^i$, $0\le i<a$, and a singleton.
+Explicitly, $X_i$ is $2^{a-i-1}\bmod2^{a-i}$.
+In the second coordinate the same construction gives two disjoint
+chains $A_j,B_j$, each with one coset of size $3^j$, $0\le j<b$,
+and a remaining singleton. Their residues modulo $3^{b-j}$
+are $3^{b-j-1}$ and $2\cdot3^{b-j-1}$.
+
+Take the disjoint product cosets
+\[
+ \Z_{2^a}\times A_j\quad(0\le j<b),\qquad
+ X_i\times B_j\quad(0\le i<a,\ 0\le j<b).
+\]
+Their sizes are precisely $2^i3^j$, $0\le i\le a$, $0\le j<b$,
+each once. Treat a size-one product as a singleton and fill the
+complement with singletons. The nonsingleton indices are exactly $D_3(n)$.
+
+For $p=2$, embed the preceding universal system for $2^{a-1}3^b$
+in the odd class by $r\bmod d\mapsto1+2r\bmod2d$.
+If $b=0$, fill that entire odd class with singletons.
+Outside the odd class, retain the cosets
+$X_i\times\Z_{3^b}$, $0\le i<a-1$, whenever their size exceeds one.
+The inner sizes are $2^i3^j$ for $i<a,j<b$; the outer sizes
+are $2^i3^b$ for $i<a-1$. Excluding size one, these are precisely
+$S_2(n)$. Fill the complement with singletons.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+A normalized nontrivial system with largest modulus $n=2^a3^b$
+and multiplicity $m$ exists if and only if $2\le m<n$ and,
+for at least one $p\in\{2,3\}$ dividing $n$,
+\[
+ m-\mu_p(n)\in
+ \left\{\sum_{s\in T}s:T\subseteq S_p(n)\right\}.
+ \tag{1}
+\]
+\end{theorem}
+\begin{proof}
+Necessity follows from Lemma~\ref{lem:common} and counting residues:
+the distinct proper moduli form a subset of $D_p(n)$.
+For sufficiency, start with the universal system and replace every
+coset whose size lies in $T$ by its singleton residues modulo $n$.
+Replacing a coset of size $s$ increases the multiplicity by $s$.
+The condition $m<n$ ensures that some proper modulus remains.
+\end{proof}
+
+For $a,b\ge1$, geometric sums give
+\[
+ \mu_3(2^a3^b)=2^a+\frac{3^b+1}{2},\qquad
+ \mu_2(2^a3^b)=2^{a-1}+\frac{3^{b+1}+1}{2}.
+ \tag{2}
+\]
+For prime powers, $\mu_2(2^a)=2^{a-1}+2$ for $a\ge2$, and
+$\mu_3(3^b)=(3^b+3)/2$ for $b\ge1$.
+When no proper admissible divisor exists, the definition gives $\mu_p(n)=n$.
+
+\begin{corollary}\label{cor:quadratic}
+Every normalized nontrivial $2$--$3$ system satisfies
+\[
+ \boxed{n\le\left\lfloor\frac{(2m-1)^2}{8}\right\rfloor.}
+ \tag{3}
+\]
+\end{corollary}
+\begin{proof}
+For $a,b\ge1$, write $x=2^a,y=3^b$.
+A common prime $3$ gives $2m-1\ge2x+y\ge2\sqrt{2xy}$.
+A common prime $2$ gives $2m-1\ge x+3y\ge2\sqrt{3xy}$.
+For prime powers the preceding formulas give $n\le2m-3$, and
+\[
+ \frac{(2m-1)^2}{8}-(2m-3)=\frac{(2m-5)^2}{8}\ge0.
+\]
+\end{proof}
+
+Equations (1)--(3) are a finite exact algorithm for $\Ntwo(m)$:
+enumerate all $n=2^a3^b$ satisfying (3) and apply (1).
+This computation makes no assumption about systems involving other primes.
+
+\section{Excluding the other one- and two-prime cases}
+\begin{lemma}\label{lem:linear}
+If $n$ has at most two distinct prime factors and is not supported on
+$\{2,3\}$, then
+\[
+ n<4(m-1).
+ \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Let $r$ be a common prime from Lemma~\ref{lem:common}.
+The distinct proper moduli have reciprocal sum $1-m/n$.
+
+If $r=2$, write $n=2^a q^b$ with $q\ge5$.
+The possible proper moduli are even divisors, excluding $2$ and $n$.
+Thus
+\[
+ 1-\frac mn
+ \le(1-2^{-a})\sum_{j=0}^bq^{-j}-\frac12-\frac1n
+ <\frac{q}{q-1}-\frac12-\frac1n
+ \le\frac34-\frac1n.
+\]
+If $r$ is odd and there is a second prime $s$, the analogous sum is
+strictly smaller than
+\[
+ \frac{1}{r-1}\frac{s}{s-1}-\frac1n.
+\]
+Its first term is at most $5/8$: when $r=3$ the other prime is
+at least $5$, and when $r\ge5$ that term is at most $1/2$.
+For a single odd prime $r\ge5$, the bound is smaller still.
+In every case $1-m/n<3/4-1/n$, proving (4).
+\end{proof}
+
+\begin{lemma}\label{lem:lower}
+For every integer $m\ge15$,
+\[
+ \Ntwo(m)\ge4(m-1).
+ \tag{5}
+\]
+\end{lemma}
+\begin{proof}
+For $m\ge37$, choose $x=2^a$ with $x\le m-5<2x$; then $a\ge5$.
+Set $n=9x$. The universal $3$-system has multiplicity $x+5$ and
+proper cosets of sizes $2,4,\ldots,x/2$ and $3$.
+The required increment $\delta=m-x-5$ lies in $[0,x-1]$.
+If $\delta\ne1$, it is a subset sum of these sizes:
+even values use binary sums, and odd values at least $3$ use $3$
+plus an even binary sum.
+
+If $\delta=1$, use the universal $2$-system, whose multiplicity is
+$x/2+14$. The required increment is $x/2-8$, a nonnegative even
+subset sum of its sizes $2,4,\ldots,x/2$.
+Theorem~\ref{thm:exact} therefore supplies a system in either case.
+It is nontrivial since $m\le2x+4<9x$, and
+\[
+ n=9x>\frac92(m-5)\ge4(m-1)\quad(m\ge37).
+\]
+For the remaining values use:
+\[
+\begin{array}{c|c|c|c}
+m&n&\mu_3(n)&\text{increments}\\ \hline
+15\text{--}19&72&13&2\text{--}6\\
+20\text{--}28&108&18&2\text{--}10\\
+29\text{--}36&216&22&7\text{--}14
+\end{array}
+\]
+The needed subset sums are supplied respectively by
+$\{2,3,4,6\}$, $\{2,3,4,6,9\}$, and $\{2,3,4,6,8\}$.
+Each displayed modulus is at least $4(m-1)$ in the indicated range.
+\end{proof}
+
+\begin{theorem}\label{thm:partial}
+For each admissible $m$, the maximum among normalized nontrivial
+systems with at most two distinct prime factors in the largest modulus
+is $\Ntwo(m)$. Therefore any counterexample to the corrected conjecture
+has at least three distinct prime factors in its largest modulus.
+\end{theorem}
+\begin{proof}
+For $m\ge15$, combine (4) and (5).
+For $m\le14$, (4) gives $n<52$ for any largest modulus outside $\{2,3\}$.
+Direct enumeration of divisors with a common prime gives the complete list:
+\[
+\begin{array}{c|c|c|c}
+m&n&\text{proper moduli}&\Ntwo(m)\\ \hline
+8&10&5&12\\
+10&15&3&24\\
+12&14&7&36\\
+12&15&5&36\\
+13&20&4,10&72\\
+14&20&5,10&36\\
+14&21&3&36
+\end{array}
+\]
+For completeness, the enumeration procedure is entirely integer:
+for every $n<52$ with at most two prime factors and one outside $\{2,3\}$,
+and each prime $r\mid n$, form
+$\{n/d:3\le d<n,\ d\mid n,\ r\mid d\}$.
+Its nonempty subset sums are $n-m$.
+Retaining $2\le m\le14$ and $n<4(m-1)$ gives exactly the displayed rows.
+The script \texttt{verify\_results.py} independently checks the resulting
+upper bounds. The competing $2$--$3$ values follow from (1).
+\end{proof}
+
+\section{A quadratic bound and finitely many rough parts}
+The argument in this section uses the prime-layer inequality of
+Filaseta--Kalogirou \cite[eqs.~(13)--(16)]{FK}, based on Lewis's argument
+and Rogers's union-density theorem. For a prime $p\ge5$, put
+\[
+ A(p)=\frac1{p-1}\prod_{q<p}\frac q{q-1}.
+\]
+Here the product is over all primes smaller than $p$.
+For a family of disjoint classes with distinct moduli, let $\delta_-$
+and $\delta_+$ be the uncovered densities before and after adding the
+classes whose moduli have largest prime factor $p$. Their inequality is
+\[
+ \delta_+\ge(1-A(p))\delta_-.
+\]
+Only primes actually present need be included in the iteration.
+One may also replace $A(p)$ by
+\[
+ A_n(p)=\frac1{p-1}\prod_{\substack{q<p\\q\mid n}}\frac q{q-1}.
+\]
+Indeed, in the cited division-minimal argument, enlarge the layer only
+to multiples supported on the primes dividing $n$. The same
+inclusion--exclusion identity then gives this smaller Euler product.
+The proof of Lemma~\ref{lem:lastlayer} also holds with $A_n$.
+
+\begin{lemma}\label{lem:lastlayer}
+Suppose all distinct moduli divide $n$, all are smaller than $n$, and
+$P\ge5$ is the largest prime factor of $n$. At the last layer,
+\[
+ \delta_+\ge(1-A(P))\delta_-+\frac1n.
+\]
+\end{lemma}
+\begin{proof}
+If the last layer is nonempty, let $d_j$ be its division-minimal moduli.
+The proof of the cited inequality bounds the layer's reciprocal sum by
+the sum of $1/d$ over the union of all $P$-smooth multiples of the $d_j$.
+That union contains $n$, whereas the actual layer does not. Its reciprocal
+sum therefore exceeds the actual layer sum by at least $1/n$.
+The same upper bound $A(P)\delta_-$ for that union sum proves the assertion.
+If the layer is empty, write $P^e\Vert n$. The preceding uncovered set
+is periodic modulo $n/P^e$ and is nonempty (it contains the final uncovered
+set), so $\delta_-\ge P^e/n$. Since $A(P)\ge1/(P-1)$, we again have
+$A(P)\delta_-\ge1/n$.
+\end{proof}
+
+Write $n=sR$, where $s=2^a3^b$ and $\gcd(R,6)=1$, and set
+\[
+ C(R)=\prod_{p\mid R}(1-A(p)),\qquad F(R)=RC(R)^2.
+\]
+Let $r$ be the number of residues modulo $s$ uncovered by the distinct
+$2$--$3$-smooth classes. If $s=xy$ with $x=2^a>1$ and $y=3^b>1$,
+the common-prime argument, applied just to these classes, gives
+\[
+ r\ge\min\left(x+\frac{y-1}{2},\frac{x}{2}+\frac{3y-1}{2}\right)
+ \ge\sqrt{2s}-\frac12.
+\]
+The subtraction of one allows the modulus $s$ itself among these
+distinct classes. For $s=2^a\ge4$ the corresponding lower bound is
+$s/2+1$; for $s=3^b\ge3$ it is $(s+1)/2$.
+For $s=1,2$ we have $r=s$. These bounds show $r^2\ge s$ in every case.
+Iteration of the layer inequality, using Lemma~\ref{lem:lastlayer}
+at the final prime, now gives, when $R>1$,
+\begin{equation}\label{eq:roughbound}
+ m-1\ge RC(R)r,\qquad n\le\frac{(m-1)^2}{F(R)}.
+\end{equation}
+
+\begin{theorem}\label{thm:quadratic}
+Every normalized nontrivial system in the setting of this note satisfies
+\[
+ n\le\frac{1024}{315}(m-1)^2.
+\]
+\end{theorem}
+\begin{proof}
+For $p=5,7$ one has
+\[
+ 5(1-A(5))^2=\frac5{16},\qquad
+ 7(1-A(7))^2=\frac{63}{64}.
+\]
+For every prime $p\ge11$, $A(p)\le1/2$. To see this, the Euler product
+at $p=11$ is $35/8\le(11-1)/2$. If the product before $p$ is at most
+$(p-1)/2$, multiplying by $p/(p-1)$ bounds the product before the next
+prime $q$ by $p/2\le(q-1)/2$.
+Thus $p(1-A(p))^2\ge p/4>1$ for $p\ge11$.
+Every extra power $p^{e-1}$ increases $F(R)$ by that factor.
+Consequently $F(R)\ge315/1024$ for all $R>1$, proving the assertion
+from \eqref{eq:roughbound}. For $R=1$ the already proved $2$--$3$ bound
+$n\le(2m-1)^2/8$ is stronger for $m\ge2$.
+\end{proof}
+
+For clarity, the admissible multiplicities are precisely $4$ and all
+integers at least $6$. Existence follows from the small $2$--$3$ table
+and Lemma~\ref{lem:lower}. For nonexistence at $m=2,3,5$, the preceding
+one- and two-prime enumeration and the exact $2$--$3$ criterion suffice
+unless $n$ has at least three prime factors. The quadratic bound then
+excludes $m=2,3$, since $n\ge30$. At $m=5$ it gives $n<53$, leaving
+only $n=30,42$. The finite layer coefficient introduced below gives
+respectively $m\ge10$ and $m\ge16$, excluding both.
+
+\begin{lemma}\label{lem:quadraticlower}
+For every admissible multiplicity $m$, $\Ntwo(m)\ge(m-1)^2/16$.
+\end{lemma}
+\begin{proof}
+For $m\ge16$, let $x$ be the largest power of $2$ at most $(m-3)/2$,
+and $y$ the largest power of $3$ at most $m-3$. Then $x\ge4$, $y\ge9$,
+and
+\[
+ xy>\frac{(m-3)^2}{12}\ge\frac{(m-1)^2}{16},\qquad
+ \mu_3(xy)=x+\frac{y+1}{2}\le m-\frac52.
+\]
+For $x=2^a$, $y=3^b$, the available sizes $S_3(xy)$ are the numbers
+$2^i3^j$ with $0\le i\le a$, $0\le j<b$, excluding $1$.
+Their subset sums contain every integer from $2$ to $T-2$, where
+$T=\sum S_3(xy)$. Here is a direct verification valid for $a,b\ge2$.
+The base rectangle $a=b=2$ is $\{2,3,4,6,12\}$ and has all sums
+$2,\ldots,25$, with $T=27$. If a set has this property, adjoining
+a size $w\le T-3$ preserves it. Extend the base first in the $2$
+direction, adjoining $2^{a+1}$ and $3\cdot2^{a+1}$, then in the $3$
+direction, adjoining each row in increasing order. The displayed
+condition holds at each step, proving the claim.
+Now $m-\mu_3(xy)\ge3$, and $m\le xy-2$: indeed $m<4x+3$
+and $xy\ge9x$. Thus the required increment lies in $[2,T-2]$,
+and Theorem~\ref{thm:exact} supplies the required system.
+The remaining admissible values $4,6,7,\ldots,15$ follow from the
+explicit $2$--$3$ constructions or the exact criterion.
+\end{proof}
+
+\begin{corollary}\label{cor:roughfinite}
+Any counterexample has $n=2^a3^bR$, where $R>1$ and $F(R)<16$.
+There are precisely $74$ integers $R>1$ satisfying this last inequality;
+all have $R\le8855$ and largest prime factor at most $61$.
+\end{corollary}
+\begin{proof}
+The first assertion follows by comparing \eqref{eq:roughbound} with
+Lemma~\ref{lem:quadraticlower}. For a prime $p\ge11$ dividing $R$,
+\[
+ F(R)\ge\frac{315}{1024}\frac p4,
+\]
+so $p<65536/315<209$. Thus only primes at most $199$ need be checked.
+The finitely many exponents are bounded because each extra power of
+$p$ multiplies $F$ by $p$. The accompanying exact-rational script
+\texttt{prime\_layer\_bounds.py} enumerates every possibility, including
+the factors below one for $5$ and $7$, and records the full list in
+\texttt{prime\_layer\_report.json}. The numerical count and maxima in
+this corollary are a finite computation; the finiteness assertion is
+independent of that computation.
+\end{proof}
+
+\begin{theorem}\label{thm:sixdivides}
+Any counterexample to the corrected conjecture has $6\mid n$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:partial}, we need only consider $n$ with at least
+three distinct prime factors. By Corollary~\ref{cor:roughfinite},
+its rough part is one of the $74$ explicitly enumerable integers $R$.
+If $6\nmid n$, write $n=sR$, where $s=1$, $2^a$, or $3^b$.
+For each of these choices use the sharper Euler product
+\[
+ C_n=\prod_{\substack{p\mid n\\p\ge5}}(1-A_n(p)).
+\]
+The inequalities already proved give
+\[
+ RC_n r+1\le m,\qquad (m-1)^2<16n,
+\]
+where $r=1$ for $s=1$, $r=s/2+1$ for $s=2^a\ge2$, and
+$r=(s+1)/2$ for $s=3^b\ge3$.
+For a fixed $R$ and a fixed one of these three families, $C_n$ is
+constant. Furthermore, $r^2/s$ increases along either nonconstant
+family. Therefore its enumeration stops permanently when
+$RC_n^2r^2\ge16s$.
+Enumerating with rational arithmetic leaves only the following
+intervals with at least three prime factors and a nonempty range for $m$:
+\[
+\begin{array}{r|r|r|r}
+n&\text{lower }m&\text{upper }m&\min\Ntwo(m)\text{ on the interval}\\\hline
+70&22&34&144\\
+105&32&41&432\\
+140&32&48&432\\
+280&53&67&864\\
+560&93&95&2592
+\end{array}
+\]
+The upper endpoints use the possibly loose bound
+$m\le\lfloor\sqrt{16n}\rfloor+1$, so no integer is lost by rounding.
+The final column follows from the exact subset-sum criterion, and
+excludes each case. This finite calculation, including generation of
+the $74$ rough parts and all stopping conditions, is reproduced by
+\texttt{prime\_layer\_bounds.py}.
+\end{proof}
+
+\section{Sharper truncation and reduction to three infinite families}
+\begin{lemma}\label{lem:finite-layer}
+For $n=\prod_q q^{e_q}$, the prime-layer coefficient can be replaced by
+\[
+ B_n(p)=\left(\sum_{j=1}^{e_p}p^{-j}\right)
+          \prod_{\substack{q<p\\q\mid n}}\left(\sum_{j=0}^{e_q}q^{-j}\right).
+\]
+Both the ordinary layer inequality and its final-layer $1/n$
+improvement hold with $B_n(p)$ in place of $A_n(p)$.
+\end{lemma}
+\begin{proof}
+Use the division-minimal moduli $d_j$ of the layer and put $d'_j=d_j/p$.
+Let $E$ be the event that independent prime valuations $v_q$, with
+$\Pr(v_q=k)=(1-q^{-1})q^{-k}$, give an integer divisible by at least
+one $d'_j$. Its probability is the density of the union of the zero
+classes of moduli $d'_j$, which the Rogers argument bounds by
+$\delta_-$. The event $E$ is increasing in every coordinate.
+
+The sum of reciprocal moduli over the upward ideal generated by the
+$d_j$, restricted to divisors of $n$, equals
+\[
+ A_n(p)\Pr(E\cap H),
+\]
+where $H$ requires $v_p\le e_p-1$ and $v_q\le e_q$ for $q<p$.
+Conditioning each independent geometric coordinate on such an upper
+cutoff makes it stochastically smaller. Consequently
+$\Pr(E\mid H)\le\Pr(E)$, and the displayed sum is at most
+$A_n(p)\Pr(H)\delta_-=B_n(p)\delta_-$.
+This ideal contains $n$ at the final layer, whereas the actual family
+excludes it, giving the $1/n$ improvement as before.
+For an empty final layer use $B_n(p)\ge1/p$ and
+$\delta_-\ge p^{e_p}/n$.
+\end{proof}
+
+\begin{lemma}\label{lem:sharp-lower}
+For every admissible multiplicity,
+\[
+ \Ntwo(m)\ge\frac{24}{121}\left(m-\frac52\right)^2.
+\]
+\end{lemma}
+\begin{proof}
+For $m\ge19$, set $M=m-5/2$, and let $X,Y$ be the largest powers of
+$2,3$ at most $M,2M$, respectively. Write $t=X/M$, $u=Y/(2M)$.
+Then $1/2<t\le1$ and $1/3<u\le1$.
+Among the five pairs
+\[
+ (X,Y),\quad(X/2,Y),\quad(X,Y/3),\quad(X/4,Y),\quad(X/2,Y/3),
+\]
+choose the first pair $(x,y)$ satisfying $x+y/2\le M$.
+The last pair always does. Let $k=1,2,3,4,6$ be the corresponding
+denominator, so $xy/M^2=2tu/k$.
+The closed polygon on which this is the first feasible choice is
+defined by failure of all preceding choices and feasibility of this
+one. Its minimum of $2tu/k$ occurs at a vertex: $\log(tu)$ is concave.
+The five respective minima are
+\[
+ \frac13,\quad\frac29,\quad\frac14,\quad\frac6{25},\quad\frac{24}{121}.
+\]
+For example the last minimum occurs at $(t,u)=(8/11,9/11)$, the
+intersection $t/4+u=t+u/3=1$.
+These rational polygon calculations are also checked independently
+in \texttt{sharp\_reduction.py}.
+Since $x\ge4$ and $y\ge9$, the subset-sum lemma used in
+Lemma~\ref{lem:quadraticlower} applies. We have $\mu_3(xy)\le m-2$,
+and $xy\ge(24/121)(m-5/2)^2\ge m+2$ for $m\ge19$.
+Thus the required increment belongs to $[2,T-2]$.
+The values $4,6,\ldots,18$ are checked directly from the exact criterion.
+\end{proof}
+
+For $R=\prod_{p\ge5}p^{e_p}$ define $C_*(R)$ by starting with $E=3$
+and, for the successive primes dividing $R$, multiplying $C_*$ by
+\[
+ 1-E\sum_{j=1}^{e_p}p^{-j},
+ \qquad\text{then replacing }E\text{ by }E\sum_{j=0}^{e_p}p^{-j}.
+\]
+The initial value $3$ bounds the two finite Euler factors for $2,3$.
+Lemma~\ref{lem:finite-layer} gives
+\begin{equation}\label{eq:sharp-m}
+ m\ge RC_*(R)r+1.
+\end{equation}
+
+\begin{theorem}\label{thm:threefamilies}
+Any counterexample to the corrected conjecture has
+\[
+ n=R2^a3^b,\qquad a,b\ge1,\qquad R\in\{5,25,35\}.
+\]
+\end{theorem}
+\begin{proof}
+We already have $a,b\ge1$ and a list of $74$ possible $R$.
+An exact computation of $RC_*(R)^2$ shows that the only members with
+$RC_*(R)^2\le121/48$ are $5,7,25,35$.
+Here are explicit finite bounds for checking all the other members,
+without making an asymptotic inference. Put $c=24/121$.
+For each such $R$, choose a positive integer $k$ such that
+\[
+ h=RC_*(R)\left(\frac75-\frac1{2k}\right)-\frac3{2k}>0,
+ \qquad ch^2\ge R.
+\]
+For all $74$ members outside $\{5,7,25,35\}$ such a $k$ is found by
+successive doubling. If $s=2^a3^b\ge k^2$, then
+$r\ge\sqrt{2s}-1/2\ge(7/5-1/(2k))\sqrt{s}$, so
+\[
+ \Ntwo(m)\ge c(m-5/2)^2
+ \ge c(RC_*r-3/2)^2\ge ch^2s\ge Rs=n.
+\]
+Thus only $s<k^2$ remains. Enumeration of those grids leaves just
+one nonempty multiplicity interval: $n=1050$, $R=175$, $70\le m\le75$.
+On that interval $\Ntwo(m)\ge1296$, excluding it as well.
+The complete exact computation, the cutoffs $k$, and the nine small
+grids inspected are recorded by \texttt{sharp\_reduction.py}.
+
+It remains to eliminate $R=7$. Write $s=xy$, $x=2^a$, $y=3^b$.
+Here $C_*(7)=4/7$, so
+\[
+ m\ge4\min\left(x+\frac{y-1}{2},\frac{x}{2}+\frac{3y-1}{2}\right)+1.
+\]
+If $x\le2y$, use the $2$--$3$ modulus $12s=(4x)(3y)$, whose
+$\mu_3$ is $4x+(3y+1)/2$. The increment to $m$ is at least
+$(y-3)/2$. It is either zero or at least two except possibly when
+$y=3$ and $m=4x+6$. In this exception $x=2$ or $4$.
+For $x=4$, the modulus $108$ works at $m=22$.
+For $x=2$ we would have $n=42$, $m=14$; but the exact finite factor
+$B_{42}(7)=2/7$ gives $m\ge16$, excluding this case.
+If $x>2y$, instead use $9s=x(9y)$, with
+$\mu_3=x+(9y+1)/2$. The increment is at least
+$x+3y/2-3/2\ge3$.
+In both branches the subset-sum property applies, and its upper bound
+holds since $m<n=7s$ while the constructed modulus is at least $9s$.
+Both constructions therefore exceed $n$, completing the reduction.
+\end{proof}
+
+\begin{lemma}\label{lem:unionmass}
+If $\mathcal B$ is any family of classes with distinct moduli dividing
+$s=2^a3^b$, and $V$ is their union in $\Z_s$, then the sum of their
+cardinalities is at most $3|V|$. If every modulus is smaller than $s$,
+that sum is at most $3|V|-1$, provided $V$ is nonempty.
+\end{lemma}
+\begin{proof}
+Take the division-minimal moduli and enlarge them to their upward ideal
+of all $2$--$3$-smooth multiples. The reciprocal sum of this ideal is
+$3$ times the density of the corresponding union of zero classes.
+Rogers's inequality bounds the latter density by $|V|/s$.
+If the modulus $s$ is absent, it belongs to the ideal but not to the
+actual family, allowing subtraction of $1/s$ before multiplying by $s$.
+\end{proof}
+
+\begin{theorem}\label{thm:twofamilies}
+Any counterexample has $n=5\cdot2^a3^b$ or $n=25\cdot2^a3^b$,
+with $a,b\ge1$.
+\end{theorem}
+\begin{proof}
+It remains to eliminate $n=35s$ from Theorem~\ref{thm:threefamilies}.
+Let $U\subseteq\Z_s$ be the complement of the $2$--$3$-smooth classes,
+and put $r=|U|$. Project the other proper classes onto $\Z_s$, grouping
+them by their rough part $5$, $7$, or $35$.
+Let $V_5,V_7,V_{35}$ be the unions in these three groups and
+$W_5,W_7,W_{35}$ the sums of the projected cardinalities.
+The first two unions are disjoint, since
+$\gcd(5d,7e)=\gcd(d,e)$ for $d,e\mid s$; intersection of the
+projections would force intersection of the original classes.
+Lemma~\ref{lem:unionmass} gives
+\[
+ W_5\le3|V_5|,\quad W_7\le3|V_7|,\quad W_{35}\le3r-1.
+\]
+For the last inequality the projected modulus $s$ is absent because
+$35s$ is not a proper modulus; if the group is empty, the inequality
+holds as $r\ge1$.
+The remaining covered mass in $\Z_{35s}$ is therefore at most
+\[
+ 7W_5+5W_7+W_{35}\le21(|V_5|+|V_7|)+3r-1\le24r-1.
+\]
+It follows that $m\ge11r+1$.
+For $s\ge16$, $r\ge\sqrt{2s}-1/2$ implies
+\[
+ m-\frac52\ge\frac{273}{20}\sqrt{s},\qquad
+ \Ntwo(m)\ge\frac{24}{121}\left(\frac{273}{20}\right)^2s>35s.
+\]
+The remaining mixed $2$--$3$ numbers below $16$ are $s=6,12$.
+For $s=12$, $r\ge5$ gives $m\ge56$, already excluded by the sharp
+quadratic lower bound. For $s=6$ it gives $m\ge34$, while the same
+lower bound leaves only $m=34,35$ to check; both have $\Ntwo(m)=432>210$.
+\end{proof}
+
+\section{Projection inequalities and exact finite certificates}
+\begin{lemma}\label{lem:projection}
+Let $D\mid n$ and let $I$ be a set of proper moduli such that
+$\gcd(d,e)\mid D$ for distinct $d,e\in I$.
+If classes with these moduli are disjoint, then
+\[
+ \sum_{d\in I}\frac1{\gcd(d,D)}\le1.
+\]
+\end{lemma}
+\begin{proof}
+Project each class modulo $D$. Its image is a class of modulus
+$\gcd(d,D)$ in $\Z_D$. For two classes, the condition for their images
+to intersect is congruence of their residues modulo
+$\gcd(d,e,D)=\gcd(d,e)$. This is also the condition for the original
+classes to intersect. Thus the projected classes are disjoint, and
+their densities sum to at most one.
+\end{proof}
+For example, moduli $3,6,9,15$ cannot all occur: taking $D=3$ in the
+lemma would give $4/3\le1$.
+The file \texttt{projection\_constraints.py} enumerates maximal cliques
+in the graph with edge condition $\gcd(d,e)\mid D$, and gives all the
+corresponding necessary linear inequalities for each divisor $D$.
+
+For explicitness, the cell constraints used are as follows. Write $z_e$
+for the Boolean indicator of a proper coset of size $e>1$.
+For $D\mid n$, $D<n$, and $e\mid D$, let $p$ be the least prime
+dividing $n/D$. The generalized cell inequality of \cite{Hashimoto}
+gives $m+\sum_{f\mid D}f z_f\ge pe$ when $z_e=1$.
+Using $m=n-\sum_f fz_f$, the necessary Boolean inequality is
+\[
+ \sum_{f\nmid D}f z_f+pe z_e\le n.
+\]
+When $z_e=0$ this follows directly from the total covered mass.
+This is precisely the row generated for each pair $(D,e)$ in the verifier.
+
+The script \texttt{certify\_small.py} combines these inequalities with
+the projection constraints and
+the bounds in this note. It stores branch trees whose terminal
+exclusions are checked using rational arithmetic. Floating-point
+linear programming is used only to suggest nonnegative multipliers.
+For clarity, if $Az\le b$, $\ell\le z\le u$, and $\lambda\ge0$, the
+exact upper bound used for the covered mass $c^Tz$ is
+\[
+ \lambda^Tb+\sum_j\max\{(c-A^T\lambda)_j\ell_j,
+                              (c-A^T\lambda)_j u_j\}.
+\]
+Every split fixes one previously unfixed Boolean variable to $0$ or
+$1$ and checks both children. Thus all branches are accounted for.
+The optional residual packing search uses integer bit sets and
+exhausts residue choices up to translations preserving preceding
+classes; it is not a numerical feasibility test.
+
+\begin{theorem}[Exact finite verification]\label{thm:hundred}
+The corrected conjecture holds for every admissible $m\le100$.
+\end{theorem}
+\begin{proof}
+The at-most-two-prime case is already proved. For the other cases,
+Theorem~\ref{thm:quadratic} gives an explicit finite bound on $n$.
+Apply the finite prime-layer coefficients of Lemma~\ref{lem:finite-layer}
+and compare with the exact values of $\Ntwo(m)$. This leaves the twelve
+possible moduli
+\[
+ 30,90,180,240,360,540,720,1080,1440,2160,2880,4320.
+\]
+The respective upper endpoints of the multiplicity ranges that could
+beat $\Ntwo(m)$ are
+\[
+ 10,19,23,31,31,47,47,58,74,74,100,100.
+\]
+For each of these twelve cases the stored rational branch certificate
+excludes all Boolean size lists with multiplicity at most that endpoint.
+No residual packing search is needed. The certificates are in
+\texttt{research/projection-certificates}; the command
+\texttt{python research/certify\_small.py --max-m 100 --verify-only}
+recomputes the finite candidate list and the $2$--$3$ benchmarks, and
+checks every certificate using exact rational arithmetic without
+calling an optimizer.
+\end{proof}
+
+\section{Compulsory small moduli in a hypothetical counterexample}
+\begin{theorem}\label{thm:forced}
+Any counterexample has one of the following two forms:
+\begin{itemize}
+\item its minimum modulus is $3$, all its moduli are divisible by $3$,
+and the moduli $3,6,9,12$ are present;
+\item its minimum modulus is $4$, all its moduli are even,
+and the moduli $4,6,8,12$ are present.
+\end{itemize}
+In particular, the first case has $a\ge2$, $b\ge2$ and the second
+has $a\ge3$, $b\ge1$ in $n=R2^a3^b$, $R\in\{5,25\}$.
+\end{theorem}
+\begin{proof}
+Write $c=24/121$ and $\eta=197/200$.
+We have already excluded $m\le100$. For $m\ge101$,
+$m-5/2\ge\eta(m-1)$.
+For $R=5,25$ respectively put $C=2/5,7/25$; these are the uniform
+lower factors in the prime-layer argument.
+If the smooth uncovered density is at least $1/d$, then
+\[
+ m-1\ge Cn/d.
+\]
+For a counterexample $n>\Ntwo(m)\ge c\eta^2(m-1)^2$, whence
+\begin{equation}\label{eq:missing-bound}
+ n<\frac{d^2}{c\eta^2C^2}.
+\end{equation}
+
+If the minimum modulus is at least $5$, the smooth reciprocal sum is
+at most $3-1-1/2-1/3-1/4=11/12$, so use $d=12$.
+The bounds on $n$ are $181500000/38809$ for $R=5$ and
+$18150000000/1901641$ for $R=25$.
+Enumerating $R2^a3^b$ below these bounds, using the exact finite
+prime-layer factor and the exact $\Ntwo$ criterion, leaves only
+\[
+\begin{array}{c|c}
+n&\text{possible multiplicities}\\\hline
+2700&101\text{--}106\\
+2880&104\text{--}106\\
+3600&101\text{--}106\\
+5400&151\text{--}155
+\end{array}
+\]
+For all four cases a rational linear certificate with minimum modulus
+$5$ excludes even the necessary size constraints.
+These calculations and certificates are reproduced by
+\texttt{certify\_minimum.py --verify-only}.
+Thus a modulus $3$ or $4$ must occur. They cannot both occur, since
+they are coprime. Their presence forces all other moduli to be
+divisible by $3$ or $2$, respectively, again by the intersection
+criterion for residue classes.
+
+The sum of reciprocals of all $2$--$3$-smooth moduli divisible by $3$
+is $1$. The sum for all even $2$--$3$-smooth moduli at least $4$ is
+also $1$. In the relevant branch, absence of a particular modulus
+$d$ in that family therefore leaves smooth uncovered density at
+least $1/d$. This remains valid when $d$ does not divide $n$.
+Apply \eqref{eq:missing-bound} for $d=6$ in both branches, $d=9$ in
+the first branch, and $d=8$ in the second. Enumeration below the
+respective bounds leaves no possible multiplicity $m\ge101$ that
+beats $\Ntwo(m)$.
+For $d=12$, the same four rows displayed above remain. Exact branch
+certificates, now allowing minimum modulus $3$ but forbidding modulus
+$12$, exclude each row. The script
+\texttt{certify\_forced\_moduli.py --verify-only} recomputes the
+enumerations and verifies these certificates using rational arithmetic.
+\end{proof}
+
+\begin{corollary}[Further exact verification]\label{cor:twohundred}
+The corrected conjecture holds for every admissible $m\le200$.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:hundred} up to $100$, and then the two rough parts
+and the compulsory patterns from Theorem~\ref{thm:forced}.
+The finite prime-layer bound and the exact $\Ntwo$ criterion leave
+only the following largest moduli for $101\le m\le200$:
+\[
+\begin{array}{c|c}
+n&\text{largest multiplicity that could beat }\Ntwo\\\hline
+2880&106\\4320&106\\6480&155\\8640&170\\12960&187
+\end{array}
+\]
+Both minimum-modulus branches are checked. Rational branch certificates
+exclude all size lists except for eleven relevant lists at $n=6480$
+in the minimum-$3$ branch. Exhaustive residue packing excludes those
+eleven lists, inspecting $109568$ nodes in total. Translation symmetry
+is used only as follows: after classes of moduli with least common
+multiple $L$ have been fixed, translations by multiples of $L$ preserve
+them. A new residue modulo $d$ therefore need only range from $0$ to
+$\gcd(L,d)-1$. All these representatives are checked.
+The computation is reproduced by
+\texttt{certify\_structured.py --max-m 200 --verify-only}; the report
+and the rational certificates are saved alongside the earlier checks.
+\end{proof}
+
+\section{A general uncovered-set potential and the rough part $25$}
+For a nonempty $U\subseteq\Z_s$, $s=2^a3^b$, put
+\[
+ T(U)=\{e\mid s:U\text{ contains a coset of size }e\},\qquad
+ W(U)=\sum_{e\in T(U)}e,\qquad \Delta(U)=3|U|-W(U).
+\]
+\begin{lemma}\label{lem:generic-potential}
+For every such $U$, writing $r=|U|$, one has
+\[
+ \Delta(U)\ge\sqrt{6r}-\frac12,\qquad \Delta(U)\ge2.
+\]
+\end{lemma}
+\begin{proof}
+The set $T(U)$ is downward closed under divisibility.
+Choose a witness coset for every member of $T(U)$.
+Rogers's inequality bounds their union below by the union of the
+corresponding subgroups. Its cardinality is
+$t=\sum_{e\in T(U)}\varphi(e)$, so $t\le r$.
+Let $u$ and $v$ be the largest pure powers of $2$ and $3$ in $T(U)$.
+Then $t\le uv$. Moreover, direct summation gives
+\[
+ 3t-W(U)=u+\frac{3v-1}{2}.
+\]
+Indeed, $3\varphi(e)-e=0$ for every $e$ divisible by both $2$ and $3$;
+the pure-power terms telescope to the displayed expression.
+Consequently
+\[
+ \Delta(U)+\frac12
+ =3(r-t)+u+\frac32v
+ \ge3(r-t)+\sqrt{6t}\ge\sqrt{6r}.
+\]
+For the last step, the concave function of $t\in[0,r]$ has its minimum
+at an endpoint, and $3r\ge\sqrt{6r}$ for $r\ge1$.
+Finally $\Delta(U)$ is an integer, and $\sqrt6-1/2>1$.
+\end{proof}
+
+\begin{lemma}\label{thm:large25}
+A counterexample with $n=25xy$ cannot have minimum modulus $4$.
+\end{lemma}
+\begin{proof}
+Let $U$ be the complement of the smooth core and $r=|U|$.
+The projected classes with rough part $5$ have total size at most
+$W(U)$, and those with rough part $25$ at most $W(U)-1$,
+since modulus $25xy$ is not proper. Therefore
+\begin{equation}\label{eq:25-potential}
+ m\ge25r-6W(U)+1=7r+6\Delta(U)+1.
+\end{equation}
+At minimum modulus $4$, the smooth moduli are even, so
+$r\ge r_2=x/2+(3y-1)/2$ and $m\ge7r_2+1$.
+If $x\le2y$, use the smooth modulus $36xy=(4x)(9y)$.
+The gap between this lower bound for $m$ and its
+$\mu_3=4x+(9y+1)/2$ is $6y-x/2-3\ge5y-3\ge2$.
+If $x>2y$, use $27xy=x(27y)$ instead; the gap is
+$5x/2-3y-3>2y-3\ge3$.
+Both competitors exceed $25xy$, so $m<n$ ensures the upper
+subset-sum endpoint as well. Each supplies a larger smooth system
+with the same multiplicity, a contradiction.
+\end{proof}
+
+\input{closure.tex}
+
+\section{Verification and computational dependencies}
+Run \texttt{python research/verify\_proof.py} from the workspace to
+recompute all seven finite dependencies. The generated report
+\texttt{proof\_verification\_report.json} records their output and
+SHA-256 hashes of the proof sources, checking programs, and certificates.
+The report verifies the finite computations; the infinite arguments
+are the analytic proofs given above.
+
+The file \texttt{compare\_23.py} implements (1)--(3);
+\texttt{extrema\_23.json} records $\Ntwo(m)$ through $m=5000$,
+with $0$ indicating nonexistence.
+
+The independent integer checker \texttt{verify\_results.py} constructs
+82 universal systems for $0\le a\le7$, $0\le b\le5$, and $p\mid n$.
+It checks their disjointness residue by residue, their proper moduli,
+the small-case bounds, and the $2$--$3$ maxima in the EFZ tables
+through $m=32$. The largest checked universe is $31\,104$.
+The proofs, rather than these finite checks, establish the statements
+for all exponents.
+
+Additional bounded searches were made in natural systems, meaning systems
+obtained by successive prime splittings of $\{0\bmod1\}$,
+(\texttt{search\_natural.py}) and actual coset packings with specified
+minimum moduli (\texttt{search\_cosets.py}). Returned constructions
+are checked with integer arithmetic. Numerical optimizer status
+messages are not formal impossibility certificates, and these searches
+do not exhaust the general problem.
+The necessary-condition search \texttt{cell\_relaxation.py} may return
+size lists that cannot be realized as disjoint cosets; such lists are
+not counterexamples.
+The exploratory file \texttt{probe\_five\_family.py} probes a candidate
+formula and is not used in any proof above.
+
+Theorem~\ref{thm:closure} excludes both remaining infinite families.
+Its finite prerequisites are the exact verification through $m=100$,
+the rough-part reductions, and the certificates for compulsory small
+moduli. The separate verification through $m=200$ is additional evidence,
+not a dependency of the final argument.
+The optimizer-free script \texttt{verify\_closure.py} checks every optional
+extension of four fixed small forced-row configurations (502 extensions
+in total), and the closing arithmetic on 221 exponent pairs. These checks
+supplement the analytic proofs of the forced-row lemmas for arbitrary exponents.
+The earlier unsuccessful auxiliary approaches are retained separately in
+\texttt{historical-auxiliary-notes.tex}; they are not used in this proof.
+General systems need not be natural:
+Schnabel gives an irreducible example at modulus $30$, with several
+repeated moduli. That example is not a counterexample here, but shows
+why restricting searches to natural systems would require justification.
+Likewise, pairwise noncoprimality no longer forces a common prime:
+the three moduli $6,10,15$ illustrate this obstruction.
+The forced-row proof does not assume naturality of the original system.
+
+\begin{thebibliography}{9}
+\bibitem{Hashimoto}
+Y.~Hashimoto, \emph{Finiteness of Disjoint Covering Systems with Precisely
+One Repeated Modulus}, arXiv:2603.26043 (2026).
+\url{https://arxiv.org/abs/2603.26043}.
+\bibitem{FK}
+M.~Filaseta and A.~Kalogirou,
+\emph{Covering systems with the sum of the reciprocals of the moduli
+close to $1$}, arXiv:2407.15280v1 (2024).
+\url{https://arxiv.org/html/2407.15280v1}.
+\bibitem{Schnabel}
+O.~Schnabel, \emph{On the reducibility of exact covering systems},
+arXiv:1402.3957v2.
+\url{https://arxiv.org/abs/1402.3957}.
+\bibitem{EFZ}
+S.~B.~Ekhad, A.~S.~Fraenkel, and D.~Zeilberger,
+\emph{Searching for disjoint covering systems with precisely one repeated modulus},
+arXiv:1511.04293 (2015).
+\url{https://arxiv.org/abs/1511.04293}.
+Tables: \url{https://sites.math.rutgers.edu/~zeilberg/tokhniot/oBFF1.txt}.
+\end{thebibliography}
+\end{document}

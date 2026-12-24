@@ -1,0 +1,16 @@
+name = "dcs-extremal-conjecture"
+version = "0.1.0"
+defaultTargets = ["ExtremalDCS"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "FinitenessDCS"
+git = "https://github.com/mikianaa/FinitenessDCS.git"
+rev = "0aefda5108ac9c33c4a826fb29ec939df065f10d"
+
+[[lean_lib]]
+name = "ExtremalDCS"
+srcDir = "lean"
