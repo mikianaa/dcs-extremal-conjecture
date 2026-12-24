@@ -1,8 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! Arithmetic steps in the archived draft, §2, Corollary 3.
 These statements are conditional inequalities only; deriving their hypotheses
 from covering systems is a separate mathematical task. -/
+
+public section
 
 namespace ExtremalDCS
 
