@@ -1,0 +1,21 @@
+name: Lean CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "--wfail"
+      - name: Axiom audit (initial lemmas only)
+        run: |
+          set -o pipefail
+          lake env lean lean/Audit.lean | tee axioms.log
+          python3 scripts/audit.py axioms.log
