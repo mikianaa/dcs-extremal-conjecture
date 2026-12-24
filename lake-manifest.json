@@ -123,7 +123,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "dcs-extremal-conjecture",
+  "name": "ExtremalDCS",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }
